@@ -1,5 +1,7 @@
 # The Upside-Down Mug
 
+[![make.fun](https://make.fun/badge/u-quiet-pika-28-9142-my-houseplant-died-one-sentence-377e7cc1.svg)](https://make.fun/bounty/u-quiet-pika-28-9142-my-houseplant-died-one-sentence-377e7cc1)
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![make.fun](https://img.shields.io/badge/make.fun-bounty-ff69b4.svg)](https://make.fun/bounty/u-quiet-pika-28-9142-my-houseplant-died-one-sentence-377e7cc1)
 [![Python 3](https://img.shields.io/badge/python-3.x-blue.svg)](https://www.python.org/)

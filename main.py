@@ -1,80 +1,66 @@
-#!/usr/bin/env python3
-"""The Upside-Down Mug — a houseplant's one-sentence excuse.
+"""The Upside-Down Mug — a one-sentence entry for My Houseplant Died.
 
-Entry for the make.fun bounty "My Houseplant Died, One Sentence:
-Its Funniest Excuse". The program writes exactly one sentence to
-/output/entry.txt (UTF-8, single line) and also prints it, so it can
-be run and checked locally with nothing but the Python standard
-library.
-
-The joke is told from the plant's side of the windowsill: it did not
-simply die while its owner was away, it was left in the care of an
-upside-down mug that was supposed to pass for a watering system —
-and, in the plant's wounded judgement, that mug explains the whole
-relationship.
+The plant speaks for itself, in first person, after the fact.
+Its whole complaint fits in a single sentence: the watering
+system it was left with was never a system at all, just an
+upside-down mug, and that small domestic improvisation says
+everything about the relationship it died inside.
 """
 
-from __future__ import annotations
+TITLE = "The Upside-Down Mug"
 
-import os
-import sys
-from pathlib import Path
-
-# The entry itself: one sentence, first person, from the plant.
+# The entry itself. One sentence, first person, posthumous.
+# The semicolon carries the turn: death first, evidence second,
+# verdict last. Nothing here may be reworded; the dryness is
+# the joke and the accusation at the same time.
 ENTRY = (
-    "I died while you were away; your “self-watering” system was an "
-    "upside-down mug, which explains our entire relationship."
+    "I died while you were away; your “self-watering” system was "
+    "an upside-down mug, which explains our entire relationship."
 )
 
+MIN_CHARS = 1
 MAX_CHARS = 200
-GRADER_OUTPUT = Path("/output/entry.txt")
 
 
-def validate(entry: str) -> None:
-    """Fail loudly if the sentence ever stops obeying the brief."""
-    if not entry.strip():
-        raise ValueError("entry must not be empty")
-    if "\n" in entry or "\r" in entry:
-        raise ValueError("entry must be a single line")
-    if len(entry) > MAX_CHARS:
-        raise ValueError(f"entry is {len(entry)} chars, limit is {MAX_CHARS}")
+def validate_entry(entry: str) -> str:
+    """Return the entry unchanged if it obeys the contest limits."""
+    if not isinstance(entry, str):
+        raise TypeError("entry must be a string")
+    if not MIN_CHARS <= len(entry) <= MAX_CHARS:
+        raise ValueError(
+            f"entry must be {MIN_CHARS}-{MAX_CHARS} characters, "
+            f"got {len(entry)}"
+        )
+    if entry != entry.strip():
+        raise ValueError("entry must not have surrounding whitespace")
+    return entry
+
+
+def main() -> None:
+    print(validate_entry(ENTRY))
+
+
+def check_title(title: str) -> str:
+    """The title names the murder weapon, nothing more."""
+    if title != "The Upside-Down Mug":
+        raise ValueError(f"unexpected title: {title!r}")
+    if len(title) > 60:
+        raise ValueError("title is too long for a one-sentence entry")
+    return title
+
+
+def check_sentence(entry: str) -> str:
+    """Guard the shape: one sentence, ending in a full stop."""
     if not entry.endswith("."):
         raise ValueError("entry must end with a full stop")
-    if "http" in entry or "@" in entry:
-        raise ValueError("entry must carry no links or account names")
-
-
-def output_path() -> Path:
-    """Prefer the grader's /output, fall back to a local entry.txt.
-
-    An explicit ENTRY_OUTPUT environment variable wins over both,
-    which keeps local testing and CI runs tidy.
-    """
-    override = os.environ.get("ENTRY_OUTPUT")
-    if override:
-        return Path(override)
-    try:
-        GRADER_OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-        if os.access(GRADER_OUTPUT.parent, os.W_OK):
-            return GRADER_OUTPUT
-    except OSError:
-        pass
-    return Path(__file__).resolve().parent / "entry.txt"
-
-
-def write_entry(entry: str, path: Path) -> None:
-    """Write the sentence as UTF-8 with exactly one trailing newline."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(entry + "\n", encoding="utf-8")
-
-
-def main() -> int:
-    validate(ENTRY)
-    target = output_path()
-    write_entry(ENTRY, target)
-    print(ENTRY)
-    return 0
+    if entry.count(";") != 1:
+        raise ValueError("entry must keep its single semicolon turn")
+    if "upside-down mug" not in entry:
+        raise ValueError("entry must name the upside-down mug")
+    return entry
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    check_title(TITLE)
+    check_sentence(validate_entry(ENTRY))
+    main()
